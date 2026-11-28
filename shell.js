@@ -74,11 +74,39 @@ const Mascots = (() => {
   const MUTE_KEY = 'hangeoreum.muted';
   let actx = null, muted = false;
   try { muted = localStorage.getItem(MUTE_KEY) === '1'; } catch (e) { /* ignore */ }
+  /* iPhone/iPad: Safari only lets a page start audio inside a tap, and the Silent switch mutes
+     web audio unless the page asks to be treated as media playback (iOS 16.4+). So on the first
+     tap: create the audio context, resume it and play one silent sample to unlock it. */
+  function audioCtx() {
+    try {
+      if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback';
+    } catch (e) { /* older Safari */ }
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    return actx;
+  }
+  function unlock() {
+    try {
+      const c = audioCtx();
+      if (c.state !== 'running') c.resume();
+      const b = c.createBuffer(1, 1, 22050), src = c.createBufferSource();
+      src.buffer = b; src.connect(c.destination); src.start(0);
+      if (c.state === 'running') ['touchend', 'pointerdown', 'click', 'keydown'].forEach(ev => document.removeEventListener(ev, unlock, true));
+    } catch (e) { /* no audio */ }
+  }
+  ['touchend', 'pointerdown', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, unlock, true));
+  // iOS suspends ("interrupts") audio when the app goes to the background; wake it on return.
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && actx && actx.state !== 'running') actx.resume().catch(() => {}); });
+
   function voice(m, mood = 'happy') {
     if (muted || !m) return;
     try {
-      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-      if (actx.state === 'suspended') actx.resume();
+      const c = audioCtx();
+      if (c.state !== 'running') { c.resume().then(() => play(m, mood)).catch(() => {}); return; }
+      play(m, mood);
+    } catch (e) { /* no audio */ }
+  }
+  function play(m, mood) {
+    try {
       const pitch = mood === 'sad' ? 0.72 : 1, notes = mood === 'sad' ? VOICE[m.id].slice(0, 1) : VOICE[m.id];
       let t = actx.currentTime + 0.01;
       for (const [f0, f1, dur, gap, shape] of notes) {
