@@ -12,6 +12,28 @@ A static study app: no framework, and no build step to deploy.
 - Listen buttons use the browser's Korean text-to-speech.
 - Progress is stored in the browser (localStorage). **Export progress / Import progress** on the home page save and restore a backup file, and move progress between devices. Importing merges: it never lowers a word's status.
 
+## Write sentences (AI feedback)
+
+Every unit (TOPIK levels and the Textbook deck) has a **Write** tab with four task types: use a word, use a grammar pattern, use a word and a pattern together, or translate an English sentence. On **Check**:
+
+1. A quick check in the browser says whether the target word and pattern appear (it allows conjugation such as 마시다 → 마셔요 and 아서 → 와서). It does not judge correctness.
+2. The sentence goes to `api/check.js`, a Vercel function that asks **Gemini** first and falls back to **Groq**. The answer gives a verdict, the corrected sentence, its meaning, short notes on each mistake and a more natural version.
+3. Each attempt is saved under **My sentences** (home page) and included in Export progress.
+
+When Gemini's free **daily** quota runs out, the result says so, a yellow banner shows when Google resets it (midnight Pacific time, 4–5 pm in Korea), and checks go straight to Groq until then. A per-minute limit only sends that one check to Groq. If both are used up, the quick check keeps working.
+
+### Setup (one time)
+
+1. Get a free Gemini key: <https://aistudio.google.com> → Get API key → Create API key.
+2. Optional backup: a free Groq key at <https://console.groq.com> → API Keys → Create API Key.
+3. Vercel → your project → Settings → Environment Variables. Add `GEMINI_API_KEY` (and `GROQ_API_KEY`) for Production.
+4. Redeploy: `npx vercel --prod`. Variables only apply to deployments made after they are added.
+5. Optional: add `ACCESS_CODE` with any password so strangers who find the site can't use up your free quota; the page asks for it once.
+
+Optional overrides: `GEMINI_MODEL` (comma-separated list, tried in order; default `gemini-flash-latest,gemini-flash-lite-latest,gemini-3.5-flash-lite`) and `GROQ_MODEL` (default `openai/gpt-oss-120b`).
+
+The keys live only on Vercel's server, never in the page. `npx serve` does not run the function, so locally AI feedback only works with `npx vercel dev`. Free-tier inputs to Gemini may be used by Google to improve its products, so don't type anything private.
+
 ## Textbook deck
 
 `content/textbook.txt` holds the textbook's index (색인, pp. 255–263) as `page|word|English`, transcribed from photos: 539 entries. `tools/build_textbook.py` turns it into `data/L7.json` and `data/book.json`:

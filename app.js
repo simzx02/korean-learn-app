@@ -130,6 +130,7 @@ function viewHome() {
     <div class="levels">${cards}${bookCard()}</div>
     ${notice ? `<p class="note" role="status">${esc(notice)}</p>` : ''}
     <div class="toolbar"><span class="spacer"></span>
+      <a class="btn" href="#/sentences">My sentences</a>
       <a class="btn" href="#/mascots">Meet the mascots</a>
       <button class="btn" data-act="export">Export progress</button>
       <button class="btn" data-act="import">Import progress</button><input type="file" id="imp" accept="application/json,.json" hidden>
@@ -171,7 +172,7 @@ function viewLevel(l) {
 }
 
 /* ---------- unit ---------- */
-const MODES = [['words', 'Words'], ['cards', 'Flashcards'], ['quiz', 'Quiz'], ['type', 'Typing test'], ['grammar', 'Grammar'], ['gquiz', 'Grammar quiz']];
+const MODES = [['words', 'Words'], ['cards', 'Flashcards'], ['quiz', 'Quiz'], ['type', 'Typing test'], ['write', 'Write'], ['grammar', 'Grammar'], ['gquiz', 'Grammar quiz']];
 const modesFor = l => (l === BOOK ? MODES.filter(m => !['grammar', 'gquiz'].includes(m[0])) : MODES);
 function unitHead(l, u, mode) {
   const L = meta.levels[l], U = L.units[u - 1];
@@ -185,6 +186,7 @@ function viewUnit(l, u, mode, state) {
   if (mode === 'cards') return viewFlash(head, key, items);
   if (mode === 'quiz') return viewQuiz(head, 'vocab', key, () => vocabQuestions(items), `#/L/${l}/U/${u}/words`);
   if (mode === 'type') return viewType(head, key, items, `#/L/${l}/U/${u}/words`);
+  if (mode === 'write') return viewWrite(head, l, u, key);
   if (mode === 'grammar') return viewUnitGrammar(head, l, u);
   if (mode === 'gquiz') return viewQuiz(head, 'grammar', key, () => grammarQuestions(unitGrammar(l, u).map(x => x.g)), `#/L/${l}/U/${u}/grammar`);
   const f = state.filter;
@@ -377,7 +379,7 @@ async function viewSearch(state) {
 
 /* ---------- export / import ---------- */
 function exportProgress() {
-  const blob = new Blob([JSON.stringify({ app: 'hangeoreum', version: 2, exported: new Date().toISOString(), progress }, null, 1)], { type: 'application/json' });
+  const blob = new Blob([JSON.stringify({ app: 'hangeoreum', version: 3, exported: new Date().toISOString(), progress, sentences: loadNotes() }, null, 1)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob); a.download = `korlearn-progress-${new Date().toISOString().slice(0, 10)}.json`;
   document.body.appendChild(a); a.click(); a.remove();
@@ -390,6 +392,7 @@ async function importProgress(file) {
     let n = 0;
     for (const id in p.v) { const s = +p.v[id]; if ([0, 1, 2].includes(s) && s > (progress.v[id] || 0)) { progress.v[id] = s; n++; } }
     for (const k in p.g) if (p.g[k] && !progress.g[k]) { progress.g[k] = 1; n++; }
+    if (Array.isArray(d.sentences)) { const have = loadNotes(), seen = new Set(have.map(x => x.t + x.sentence)); const add = d.sentences.filter(x => x && x.sentence && !seen.has(x.t + x.sentence)); saveNotes(have.concat(add).sort((a, b) => a.t - b.t)); n += add.length; }
     saveProgress();
     notice = `Imported. ${n} item${n === 1 ? '' : 's'} updated; existing progress was kept where it was further along.`;
   } catch (e) { notice = 'That file could not be imported. Choose a file made with “Export progress”.'; }
@@ -401,6 +404,7 @@ const listState = { key: '', filter: 'all', q: '' };
 function route() {
   const p = location.hash.replace(/^#\/?/, '').split('/');
   if (p[0] === 'search') return { view: 'search' };
+  if (p[0] === 'sentences') return { view: 'sentences' };
   if (p[0] === 'mascots') return { view: 'mascots', id: p[1] || Mascots.byLevel(1).id };
   if (p[0] === 'L' && DECKS.includes(+p[1])) {
     const l = +p[1], n = meta.levels[l].units.length;
@@ -426,6 +430,7 @@ async function render() {
   else if (r.view === 'lgrammar') viewLevelGrammar(r.l);
   else if (r.view === 'search') { await viewSearch(listState); if (seq !== renderSeq) return; }
   else if (r.view === 'mascots') app.innerHTML = Mascots.page(r.id);
+  else if (r.view === 'sentences') viewSentences();
   else viewHome();
   Mascots.theme(r.view === 'mascots' ? Mascots.byId(r.id) : r.l && r.view !== 'home' ? Mascots.byLevel(r.l) : null);
   if (r.view === 'unit') Mascots.setLevel(r.l, `${r.l}/${r.u}`, [`${r.u}과를 시작해요!`, `Let's start unit ${r.u}!`]);
