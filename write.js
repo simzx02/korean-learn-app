@@ -1,11 +1,11 @@
-/* Write sentences: practice tasks per unit, a quick offline check, AI feedback (Gemini, then Groq), and a notebook.
+/* Write sentences: practice tasks per unit, a quick offline check, AI feedback (Gemini, then a backup service), and a notebook.
    Uses helpers from app.js (esc, koLine, sayBtn, unitWords, unitGrammar, levelData, meta, BOOK, LEVEL_NAMES, Mascots). */
 'use strict';
 
 const AI_KEY = 'hangeoreum.ai', NOTE_KEY = 'hangeoreum.sentences';
 const aiState = (() => { try { return JSON.parse(localStorage.getItem(AI_KEY)) || {}; } catch (e) { return {}; } })();
 const saveAi = () => { try { localStorage.setItem(AI_KEY, JSON.stringify(aiState)); } catch (e) { /* ignore */ } };
-let aiStatus = null;            // {gemini, groq, needCode} from GET /api/check, or {offline:true}
+let aiStatus = null;            // {gemini, backups: ['Cerebras', …], needCode} from GET /api/check, or {offline:true}
 const loadNotes = () => { try { return JSON.parse(localStorage.getItem(NOTE_KEY)) || []; } catch (e) { return []; } };
 const saveNotes = n => { try { localStorage.setItem(NOTE_KEY, JSON.stringify(n.slice(-500))); } catch (e) { /* ignore */ } };
 
@@ -110,13 +110,13 @@ async function fetchStatus() {
   return aiStatus;
 }
 async function askAI(sentence, t, levelLabel) {
-  const payload = { sentence, level: levelLabel, prefer: geminiOff() ? 'groq' : undefined,
+  const payload = { sentence, level: levelLabel, prefer: geminiOff() ? 'backup' : undefined,
     task: { kind: t.kind, words: t.words.map(x => ({ w: x.w, m: x.m })), grammar: t.grammar.map(x => ({ p: x.p, m: x.m })), english: t.english, reference: t.reference } };
   const r = await fetch('api/check', { method: 'POST', headers: { 'content-type': 'application/json', 'x-access-code': aiState.code || '' }, body: JSON.stringify(payload) });
   const d = await r.json().catch(() => ({ ok: false, error: 'upstream' }));
   if (r.status === 401) d.error = 'access-code';
   if (d.ok && d.fallback === 'gemini-daily') { aiState.geminiOffUntil = nextPacificMidnight(); saveAi(); }
-  if (d.ok && d.provider === 'gemini' && aiState.geminiOffUntil) { delete aiState.geminiOffUntil; saveAi(); }   // Gemini answered again
+  if (d.ok && d.provider === 'Gemini' && aiState.geminiOffUntil) { delete aiState.geminiOffUntil; saveAi(); }   // Gemini answered again
   if (!d.ok && d.error === 'all-limits' && d.gemini === 'daily') { aiState.geminiOffUntil = nextPacificMidnight(); saveAi(); }
   return d;
 }
@@ -125,17 +125,18 @@ async function askAI(sentence, t, levelLabel) {
 function aiBanner() {
   if (!aiStatus) return '<p class="ai-note">Checking whether AI feedback is set up…</p>';
   if (aiStatus.offline) return '<p class="ai-note">AI feedback isn\'t reachable here (it runs on the deployed Vercel site, or locally with <code>npx vercel dev</code>). The quick check below still works.</p>';
-  if (!aiStatus.gemini && !aiStatus.groq) return '<p class="ai-note">AI feedback is off: no API key has been added in Vercel yet. The quick check below still works.</p>';
-  if (geminiOff()) return `<p class="ai-note warn" role="status"><b>Gemini's free daily limit is used up.</b> Checking with Groq instead until about ${esc(fmtTime(aiState.geminiOffUntil))} (Google resets the quota at midnight Pacific time).</p>`;
-  return `<p class="ai-note ok">AI feedback: ${aiStatus.gemini ? 'Gemini' : 'Groq'}${aiStatus.gemini && aiStatus.groq ? ', with Groq as backup' : ''}.</p>`;
+  const bk = aiStatus.backups || [];
+  if (!aiStatus.gemini && !bk.length) return '<p class="ai-note">AI feedback is off: no API key has been added in Vercel yet. The quick check below still works.</p>';
+  if (geminiOff()) return `<p class="ai-note warn" role="status"><b>Gemini's free daily limit is used up.</b> ${bk.length ? `Checking with ${esc(bk.join(' / '))} instead` : 'No backup service is set up, so AI feedback is paused'} until about ${esc(fmtTime(aiState.geminiOffUntil))} (Google resets the quota at midnight Pacific time).</p>`;
+  return `<p class="ai-note ok">AI feedback: ${aiStatus.gemini ? 'Gemini' : esc(bk[0])}${aiStatus.gemini && bk.length ? `, with ${esc(bk.join(' then '))} as backup` : ''}.</p>`;
 }
 function providerLine(d) {
   if (!d.ok) return '';
-  const who = d.provider === 'gemini' ? 'Gemini' : 'Groq';
-  const why = { 'gemini-daily': " — Gemini's free daily limit just ran out, so Groq checked this and will keep checking until the reset",
-    'gemini-minute': " — Gemini's per-minute limit was hit, so Groq checked this one", 'gemini-off': " — Gemini's daily limit is used up",
-    'gemini-error': ' — Gemini had a problem, so Groq checked this one', 'gemini-missing': '' }[d.fallback] || '';
-  return `<p class="by ${d.provider}">Checked by ${who}${why}.</p>`;
+  const who = esc(d.provider);
+  const why = { 'gemini-daily': ` — Gemini's free daily limit just ran out, so ${who} checked this and will keep checking until the reset`,
+    'gemini-minute': ` — Gemini's per-minute limit was hit, so ${who} checked this one`, 'gemini-off': " — Gemini's daily limit is used up",
+    'gemini-error': ` — Gemini had a problem, so ${who} checked this one`, 'gemini-missing': '' }[d.fallback] || '';
+  return `<p class="by ${d.provider === 'Gemini' ? 'gemini' : 'backup'}">Checked by ${who}${why}.</p>`;
 }
 function resultHTML(s) {
   const r = s.result; if (!r) return '';
@@ -152,7 +153,7 @@ function resultHTML(s) {
       ${f.natural ? `<p class="lbl">More natural</p><p lang="ko">${esc(f.natural)} ${sayBtn(f.natural)}</p>` : ''}
       ${providerLine(r.ai)}</div>`;
   } else if (r.ai) {
-    const msg = { 'all-limits': "Both free AI limits are used up for now (Gemini's resets at midnight Pacific time, Groq's within a day). The quick check above still works.",
+    const msg = { 'all-limits': "All the AI limits are used up for now (Gemini's resets at midnight Pacific time). The quick check above still works.",
       'not-configured': 'AI feedback is off: no API key has been added in Vercel yet.', 'access-code': 'The AI checker needs the access code you set in Vercel.',
       offline: 'AI feedback isn\'t reachable from here.' }[r.ai.error] || `The AI checker had a problem${r.ai.detail ? ` (${esc(r.ai.detail)})` : ''}. Try again in a moment.`;
     ai = `<p class="ai-note warn">${msg}</p>${r.ai.error === 'access-code' ? '<form data-form="code" class="code-form"><input id="code" type="password" placeholder="Access code" aria-label="Access code"><button class="btn">Save</button></form>' : ''}`;
@@ -193,7 +194,7 @@ async function submitWrite() {
   const [, u] = s.key.split('/'), lvl = +s.key.split('/')[0], label = lvl === BOOK ? 'beginner (TOPIK 1), textbook' : `TOPIK ${lvl} (${LEVEL_NAMES[lvl]})`;
   await fetchStatus();
   const note = { t: Date.now(), deck: s.key, task: t.kind === 'translate' ? `Translate: ${t.english}` : [...t.words.map(x => x.w), ...t.grammar.map(x => x.p)].join(' + '), sentence: text };
-  if (aiStatus.offline || (!aiStatus.gemini && !aiStatus.groq)) {
+  if (aiStatus.offline || (!aiStatus.gemini && !(aiStatus.backups || []).length)) {
     s.result = { quick, ai: aiStatus.offline ? { ok: false, error: 'offline' } : { ok: false, error: 'not-configured' } };
     Mascots.react(quick.every(q => q.ok));
   } else {

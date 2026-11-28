@@ -83,7 +83,7 @@ h2.section small { font: 400 .8rem var(--sans); color: var(--muted); margin-left
 .verdict-line .verdict { font-size: 1.15rem; font-weight: 700; }
 .fixed { font-size: 1.15rem; font-weight: 600; margin: 0; }
 .by { margin: 12px 0 0; font-size: .82rem; color: var(--muted); }
-.by.groq::before { content: "⚡ "; }
+.by.backup::before { content: "⚡ "; }
 .ai-note { margin: 8px 0 12px; padding: 9px 12px; border-radius: 10px; background: var(--card); border: 1px solid var(--line); font-size: .9rem; color: var(--muted); }
 .ai-note.ok { border-color: color-mix(in srgb, var(--jade) 40%, var(--line)); }
 .ai-note.warn { background: #fff6e0; border-color: #e7c66b; color: #6b4e00; }
