@@ -27,7 +27,7 @@ const Mascots = (() => {
       personality: 'Cheerful, curious, a foodie', hobby: 'Snacking and exploring new places', sig: 'wave' },
   ];
   LIST.forEach(m => { m.poses = ['stand', 'walk', 'running', 'jump', 'sit', m.sig]; });   // every character has the same six poses
-  const byLevel = l => LIST[Math.min(LIST.length, Math.max(1, l || 1)) - 1];
+  const byLevel = l => LIST[(Math.max(1, l || 1) - 1) % LIST.length];          // the Textbook deck (7) gets PiPi
   const byId = id => LIST.find(m => m.id === id) || LIST[0];
   const src = (m, pose) => `assets/mascots/${m.id}/${pose}.webp`;
   const img = (m, pose, cls = '', alt = `${m.name} the ${m.animal}`) => `<img class="mascot ${cls}" src="${src(m, pose)}" alt="${alt}" draggable="false">`;

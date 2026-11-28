@@ -2,7 +2,9 @@
 'use strict';
 
 const LEVELS = [1, 2, 3, 4, 5, 6];
-const LEVEL_NAMES = { 1: 'TOPIK I · beginner', 2: 'TOPIK I · upper beginner', 3: 'TOPIK II · intermediate', 4: 'TOPIK II · upper intermediate', 5: 'TOPIK II · advanced', 6: 'TOPIK II · upper advanced' };
+const BOOK = 7;                                   // the Textbook deck: words from the textbook index, in page order
+const DECKS = [...LEVELS, BOOK];
+const LEVEL_NAMES = { 1: 'TOPIK I · beginner', 2: 'TOPIK I · upper beginner', 3: 'TOPIK II · intermediate', 4: 'TOPIK II · upper intermediate', 5: 'TOPIK II · advanced', 6: 'TOPIK II · upper advanced', 7: 'Textbook index' };
 const STATUS = ['New', 'Learning', 'Known'];
 const STORE_KEY = 'hangeoreum.progress.v1';
 const GRAMMAR_PER_UNIT = 20;
@@ -47,15 +49,17 @@ const sayBtn = text => `<button type="button" class="say" data-act="say" data-te
 /* ---------- data ---------- */
 const getJSON = f => fetch('data/' + f).then(r => { if (!r.ok) throw new Error(f); return r.json(); });
 async function loadBase() {
-  [meta, grammar] = await Promise.all([getJSON('meta.json'), getJSON('grammar.json')]);
-  for (const lv of LEVELS) meta.levels[lv].units.forEach((u, i) => u.ids.forEach(id => { unitOf[id] = [lv, i + 1]; }));
+  let book;
+  [meta, grammar, book] = await Promise.all([getJSON('meta.json'), getJSON('grammar.json'), getJSON('book.json')]);
+  meta.levels[BOOK] = book;
+  for (const lv of DECKS) meta.levels[lv].units.forEach((u, i) => u.ids.forEach(id => { unitOf[id] = [lv, i + 1]; }));
 }
 async function loadLevel(lv) {
   if (levelData[lv]) return levelData[lv];
   const raw = await getJSON(`L${lv}.json`), out = {};
   for (const id in raw) {
-    const [w, pos, origin, cat, senses, m, x] = raw[id];
-    out[id] = { id, w, pos, origin, cat, senses, m: m || (senses[0] ? senses[0][0] : ''), x: x || null };
+    const [w, pos, origin, cat, senses, m, x, page, kid] = raw[id];
+    out[id] = { id, w, pos, origin, cat, senses, m: m || (senses[0] ? senses[0][0] : ''), x: x || null, page: page || 0, kid: kid || 0 };
     if (x && progress.v[w] !== undefined && progress.v[id] === undefined) { progress.v[id] = progress.v[w]; delete progress.v[w]; }   // carry over progress saved by the first version
   }
   saveProgress();
@@ -88,7 +92,10 @@ function wordBody(x) {
   const o = originInfo(x.origin);
   const tags = `<span class="origin ${o.cls}" ${o.cls === 'hanja' ? 'title="Hanja (Chinese-character) form"' : ''}>${o.html}</span><span class="pos">${esc(x.pos)}</span>${x.cat ? `<span class="tag">${esc(x.cat)}</span>` : ''}`;
   let body;
-  if (x.x) {
+  if (x.page) {                    // textbook entry: the book's meaning first, then the dictionary's definition and Korean examples
+    const also = x.kid && unitOf[x.kid] ? `<p class="look">Also in <a href="#/L/${unitOf[x.kid][0]}/U/${unitOf[x.kid][1]}/words">Level ${unitOf[x.kid][0]} · Unit ${unitOf[x.kid][1]}</a></p>` : '';
+    body = `<p class="meaning">${esc(x.m)}</p>` + x.senses.map(s => `<p class="def">${esc(s[1])}</p>${s[2].length ? `<ul class="ex">${s[2].map(e => koLine(e)).join('')}</ul>` : ''}`).join('') + also;
+  } else if (x.x) {
     body = `<p class="meaning">${esc(x.m)}</p><ul class="ex">${x.x.map(e => koLine(e[0], e[1])).join('')}</ul>` +
       (x.senses.length ? `<p class="def">${x.senses.map(s => esc(s[1])).join(' / ')}</p>` : '');
   } else {
@@ -120,7 +127,7 @@ function viewHome() {
   }).join('');
   app.innerHTML = `<h1>Korean for TOPIK, level by level</h1>
     <p class="lede">${nv.toLocaleString()} graded words and ${ng} grammar patterns. Each level has 20 core units of 50 words and 20 grammar points, then extension units for the rest of that level's vocabulary. Every word shows its hanja (漢字) or loanword source.</p>
-    <div class="levels">${cards}</div>
+    <div class="levels">${cards}${bookCard()}</div>
     ${notice ? `<p class="note" role="status">${esc(notice)}</p>` : ''}
     <div class="toolbar"><span class="spacer"></span>
       <a class="btn" href="#/mascots">Meet the mascots</a>
@@ -128,6 +135,15 @@ function viewHome() {
       <button class="btn" data-act="import">Import progress</button><input type="file" id="imp" accept="application/json,.json" hidden>
       <button class="btn" data-act="reset">Reset</button></div>`;
   notice = '';
+}
+
+function bookCard() {
+  const L = meta.levels[BOOK], ids = L.units.flatMap(u => u.ids), known = countKnown(ids), learning = ids.reduce((n, id) => n + (vStatus(id) === 1), 0);
+  return `<section class="level book">
+      <div class="level-head">${Mascots.media(BOOK, 'thumb')}<span class="level-num">책</span><div><h2>Textbook</h2><small>Words from the textbook index, in page order · ${L.units.length} units</small></div></div>
+      <div><div class="stat"><span>Vocabulary</span><span>${known} known · ${learning} learning · ${ids.length}</span></div>${bar(known, ids.length)}</div>
+      <div class="level-actions"><a class="btn primary grow" href="#/L/${BOOK}">Open units</a></div>
+    </section>`;
 }
 
 /* ---------- level: unit grid ---------- */
@@ -140,8 +156,14 @@ function unitTile(l, u, i) {
 function viewLevel(l) {
   const L = meta.levels[l];
   const tiles = L.units.map((u, i) => unitTile(l, u, i));
+  if (l === BOOK) {
+    app.innerHTML = `<div class="with-mascot">${Mascots.media(l, 'thumb')}<h1>Textbook</h1></div><p class="lede">${L.units.reduce((n, u) => n + u.ids.length, 0)} words from the textbook's index (색인), ordered by the page where they first appear, so the units follow the book's lessons. Each word shows the book's meaning, plus the learners' dictionary definition, hanja and Korean examples where available.</p>
+    <div class="toolbar">${chips([...LEVELS.map(x => [`#/L/${x}`, x, x]), [`#/L/${BOOK}`, 'Textbook', BOOK]], l, 'lv')}</div>
+    <div class="units">${tiles.join('')}</div>`;
+    return;
+  }
   app.innerHTML = `<div class="with-mascot">${Mascots.media(l, 'thumb')}<h1>Level ${l}</h1></div><p class="lede">${LEVEL_NAMES[l]}. Work through the units in order: each has 50 words, ${GRAMMAR_PER_UNIT} grammar points (new ones plus review), flashcards, a multiple-choice quiz and a typing test.</p>
-    <div class="toolbar">${chips(LEVELS.map(x => [`#/L/${x}`, x, x]), l, 'lv')}<span class="spacer"></span><a class="btn" href="#/L/${l}/grammar">All level ${l} grammar (${grammar[l].length})</a></div>
+    <div class="toolbar">${chips([...LEVELS.map(x => [`#/L/${x}`, x, x]), [`#/L/${BOOK}`, 'Textbook', BOOK]], l, 'lv')}<span class="spacer"></span><a class="btn" href="#/L/${l}/grammar">All level ${l} grammar (${grammar[l].length})</a></div>
     <h2 class="section">Core units 1–${L.core}</h2><p class="hint-line">The most frequent ${L.core * 50} words of this level, grouped by topic.</p>
     <div class="units">${tiles.slice(0, L.core).join('')}</div>
     ${tiles.length > L.core ? `<h2 class="section">Extension units ${L.core + 1}–${tiles.length}</h2><p class="hint-line">The remaining graded words of this level. Their grammar sets are review of the level's patterns.</p>
@@ -150,11 +172,12 @@ function viewLevel(l) {
 
 /* ---------- unit ---------- */
 const MODES = [['words', 'Words'], ['cards', 'Flashcards'], ['quiz', 'Quiz'], ['type', 'Typing test'], ['grammar', 'Grammar'], ['gquiz', 'Grammar quiz']];
+const modesFor = l => (l === BOOK ? MODES.filter(m => !['grammar', 'gquiz'].includes(m[0])) : MODES);
 function unitHead(l, u, mode) {
   const L = meta.levels[l], U = L.units[u - 1];
-  return `<p class="crumb"><a href="#/L/${l}">Level ${l}</a> · ${u > L.core ? 'Extension' : 'Core'}</p>
+  return `<p class="crumb">${l === BOOK ? `<a href="#/L/${BOOK}">Textbook</a> · ${esc(U.t)}` : `<a href="#/L/${l}">Level ${l}</a> · ${u > L.core ? 'Extension' : 'Core'}`}</p>
     <h1>Unit ${u} <span class="h1-sub">${esc(U.t)}</span></h1>
-    <div class="toolbar">${chips(MODES.map(([m, label]) => [`#/L/${l}/U/${u}/${m}`, label, m]), mode)}<span class="spacer"></span>
+    <div class="toolbar">${chips(modesFor(l).map(([m, label]) => [`#/L/${l}/U/${u}/${m}`, label, m]), mode)}<span class="spacer"></span>
       ${u > 1 ? `<a class="btn" href="#/L/${l}/U/${u - 1}/${mode}" aria-label="Previous unit">←</a>` : ''}${u < L.units.length ? `<a class="btn" href="#/L/${l}/U/${u + 1}/${mode}" aria-label="Next unit">→</a>` : ''}</div>`;
 }
 function viewUnit(l, u, mode, state) {
@@ -174,7 +197,7 @@ function viewUnit(l, u, mode, state) {
       <div class="chips">${[['all', 'All'], ['0', 'New'], ['1', 'Learning'], ['2', 'Known']].map(([k, label]) =>
         `<button class="chip ${f === k ? 'on' : ''}" data-act="filter" data-f="${k}">${label}</button>`).join('')}</div>
       <span class="spacer"></span><input type="search" id="q" placeholder="Search this unit" value="${esc(state.q)}" aria-label="Search this unit"></div>
-    <p class="hint-line">Definitions and Korean examples are from the NIKL Korean Learners' Dictionary. Examples with an English line were written for this app.</p>
+    <p class="hint-line">${l === BOOK ? "Meanings are the textbook's; definitions, hanja and Korean examples come from the NIKL Korean Learners' Dictionary." : "Definitions and Korean examples are from the NIKL Korean Learners' Dictionary. Examples with an English line were written for this app."}</p>
     <div class="list" id="results">${results()}</div>`;
 }
 
@@ -247,13 +270,14 @@ function viewType(head, key, items, back) {
   const el = document.getElementById(done ? '' : 'ans') || app.querySelector('[data-act="next"]');
   if (el) el.focus();
 }
+const accepted = w => [w, w.replace(/\([^)]*\)/g, ''), w.replace(/[()]/g, ''), w.replace(/^-/, '')].map(norm);
 function checkTyped(value, gaveUp) {
   const s = session, x = s.qs[s.i];
   if (s.given !== null) return;
   const v = gaveUp ? '' : norm(value);
   if (!v && !gaveUp) return;
   s.given = gaveUp ? '' : value.trim();
-  s.ok = !gaveUp && (v === norm(x.w) || s.items.some(y => y.m === x.m && norm(y.w) === v));
+  s.ok = !gaveUp && (accepted(x.w).includes(v) || s.items.some(y => y.m === x.m && accepted(y.w).includes(v)));
   Mascots.react(s.ok);
   if (s.ok) s.right++;
   else { s.missed.push(`${x.w} — ${x.m}`); progress.v[x.id] = 1; saveProgress(); }
@@ -333,11 +357,11 @@ function pick(i) {
 let allWords = null;
 async function viewSearch(state) {
   if (!allWords) {
-    app.innerHTML = '<p class="loading">Loading all six levels…</p>';
-    await Promise.all(LEVELS.map(loadLevel));
-    allWords = LEVELS.flatMap(l => Object.values(levelData[l]));
+    app.innerHTML = '<p class="loading">Loading all words…</p>';
+    await Promise.all(DECKS.map(loadLevel));
+    allWords = DECKS.flatMap(l => Object.values(levelData[l]));
   }
-  const where = x => { const [l, u] = unitOf[x.id]; return `<p class="look"><a href="#/L/${l}/U/${u}/words">Level ${l} · Unit ${u}</a></p>`; };
+  const where = x => { const [l, u] = unitOf[x.id]; return `<p class="look"><a href="#/L/${l}/U/${u}/words">${l === BOOK ? 'Textbook' : `Level ${l}`} · Unit ${u}</a></p>`; };
   results = () => {
     const q = state.q.trim().toLowerCase();
     if (!q) return '';
@@ -378,10 +402,10 @@ function route() {
   const p = location.hash.replace(/^#\/?/, '').split('/');
   if (p[0] === 'search') return { view: 'search' };
   if (p[0] === 'mascots') return { view: 'mascots', id: p[1] || Mascots.byLevel(1).id };
-  if (p[0] === 'L' && LEVELS.includes(+p[1])) {
+  if (p[0] === 'L' && DECKS.includes(+p[1])) {
     const l = +p[1], n = meta.levels[l].units.length;
-    if (p[2] === 'grammar') return { view: 'lgrammar', l };
-    if (p[2] === 'U' && +p[3] >= 1 && +p[3] <= n) return { view: 'unit', l, u: +p[3], mode: MODES.some(m => m[0] === p[4]) ? p[4] : 'words' };
+    if (p[2] === 'grammar' && l !== BOOK) return { view: 'lgrammar', l };
+    if (p[2] === 'U' && +p[3] >= 1 && +p[3] <= n) return { view: 'unit', l, u: +p[3], mode: modesFor(l).some(m => m[0] === p[4]) ? p[4] : 'words' };
     return { view: 'level', l };
   }
   return { view: 'home' };
@@ -393,7 +417,7 @@ async function render() {
   if (listState.key !== key) Object.assign(listState, { key, filter: 'all', q: '' });
   if (r.view !== 'unit' || ['words', 'grammar'].includes(r.mode)) session = null;
   const l = r.l || 1;
-  nav.innerHTML = [['home', '#/', 'Home'], ['level', `#/L/${l}`, 'Units'], ['lgrammar', `#/L/${l}/grammar`, 'Grammar'], ['search', '#/search', 'Search'], ['mascots', '#/mascots', 'Mascots']]
+  nav.innerHTML = [['home', '#/', 'Home'], ['level', `#/L/${l}`, 'Units'], ['lgrammar', `#/L/${l === BOOK ? 1 : l}/grammar`, 'Grammar'], ['search', '#/search', 'Search'], ['mascots', '#/mascots', 'Mascots']]
     .map(([v, href, label]) => `<a href="${href}" class="${r.view === v || (v === 'level' && r.view === 'unit') ? 'on' : ''}">${label}</a>`).join('');
   if (r.view === 'unit') {
     if (!levelData[r.l]) { app.innerHTML = '<p class="loading">Loading level…</p>'; await loadLevel(r.l); if (seq !== renderSeq) return; }
@@ -405,7 +429,7 @@ async function render() {
   else viewHome();
   Mascots.theme(r.view === 'mascots' ? Mascots.byId(r.id) : r.l && r.view !== 'home' ? Mascots.byLevel(r.l) : null);
   if (r.view === 'unit') Mascots.setLevel(r.l, `${r.l}/${r.u}`, [`${r.u}과를 시작해요!`, `Let's start unit ${r.u}!`]);
-  else if (r.view === 'level') Mascots.setLevel(r.l, `L${r.l}`, [`${r.l}급에 오신 것을 환영해요!`, `Welcome to level ${r.l}!`]);
+  else if (r.view === 'level') Mascots.setLevel(r.l, `L${r.l}`, r.l === BOOK ? ['교과서 단어를 공부해요!', "Let's study your textbook words!"] : [`${r.l}급에 오신 것을 환영해요!`, `Welcome to level ${r.l}!`]);
   else Mascots.setLevel(0);
   if (r.view === 'unit' && ['quiz', 'type', 'gquiz', 'cards'].includes(r.mode) && modeKey !== key) setTimeout(() => Mascots.move('start'), 300);
   modeKey = key;

@@ -1,0 +1,542 @@
+# Textbook index (색인, pp. 255–263), transcribed from photos. One entry per line: page|word|English meaning.
+# Meanings follow the book. Corrections: typos (turrn, adademy, Austrailia) fixed; counters labelled as counters
+# (마리, 벌, 송이, 장, 살, 명, 권, 잔, 병, 켤레, 다발, 인분, 줄); 점심 and 찾다 given their main meanings too.
+112|가게|store, shop
+207|가격|price
+108|가다|to go
+116|가르치다|to teach
+86|가수|singer
+130|가족|family
+59|간호사|nurse
+200|감사합니다|Thank you.
+155|강남|Gangnam
+218|강아지|puppy
+146|같이|together
+195|개|counter for things (general counter)
+93|거기|there
+117|건너편|opposite side
+176|걷다|to walk
+134|게임(을) 하다|to play games
+208|결혼(을) 하다|to get married
+144|경복궁|Gyeongbokgung Palace
+195|경치|scenery, view
+198|계시다|to be, to stay (honorific of 있다)
+107|고양이|cat
+140|(배가) 고프다|to be hungry
+142|고향|hometown
+105|공|0 (zero)
+93|공부(를) 하다|to study
+135|공연|performance, concert
+99|공원|park
+71|공책|notebook
+152|과일|fruit
+195|과자|snacks
+223|광장 시장|Gwangjang Market
+97|교실|classroom
+105|구|9 (nine)
+113|구경(을) 하다|to look around, to sightsee
+105|구십|90 (ninety)
+127|구월|September
+195|권|counter for books, volume
+82|그건|that (short for 그것은)
+71|그것|that
+82|그게|that (short for 그것이)
+112|그래서|so, therefore
+178|그래요?|Really?
+200|그럼|then, in that case
+207|그릇|bowl, dish
+113|그리고|and
+150|그저께|the day before yesterday
+113|근처|nearby, neighborhood
+127|금요일|Friday
+105|급|grade, level
+116|기다리다|to wait
+140|기분|mood, feeling
+207|김밥|gimbap
+214|김치|kimchi
+219|김치볶음밥|kimchi fried rice
+219|김치찌개|kimchi stew
+151|깨끗하다|to be clean
+71|꽃|flower
+140|끄다|to turn off
+169|끝나다|to finish, to end
+64|나라|country
+140|나쁘다|to be bad
+139|날씨|weather
+127|날짜|date
+66|남자|man
+153|남자 친구|boyfriend
+184|낮|daytime
+173|낮잠을 자다|to take a nap
+150|내년|next year
+127|내일|tomorrow
+219|냉면|naengmyeon (cold noodles)
+60|네|yes
+161|네 시|4 o'clock
+161|넷|four
+127|년|year
+135|노래(를) 하다|to sing
+133|노래방|singing room (noraebang)
+82|누가|who (subject form)
+74|누구|who
+218|다발|counter for bunches, bouquet
+161|다섯|five
+218|다섯 살|5 years old
+161|다섯 시|5 o'clock
+215|다음|next
+150|다음 달|next month
+127|다음 주|next week
+135|단어|word, vocabulary
+173|단어를 외우다|to memorize vocabulary
+94|닫다|to close
+198|담배|cigarette
+121|대답|answer
+62|대학생|university student
+130|댄스|dance
+222|더|more
+93|도서관|library
+106|돈|money
+86|동생|younger sibling
+185|동안|during
+210|돼지고기|pork
+219|된장찌개|doenjang (soybean paste) stew
+161|두 시|2 o'clock
+161|둘|two
+105|뒤|behind
+178|드라마|TV drama
+198|드시다|to eat, to drink (honorific)
+176|듣다|to listen, to hear
+147|-들|plural suffix
+59|디자이너|designer
+148|딸기|strawberry
+207|떡볶이|tteokbokki
+202|또|again
+151|똑똑하다|to be smart
+95|라면|ramyeon noodles
+59|러시아|Russia
+218|마리|counter for animals
+93|마시다|to drink
+179|마트|mart, supermarket
+219|마흔|40 (forty)
+195|만 원|10,000 won
+96|만나다|to meet
+64|만나서 반가워요|Nice to meet you.
+147|만들다|to make
+139|많다|to be many, to be a lot
+113|많이|a lot, much
+139|맛없다|to taste bad
+139|맛있다|to taste good, to be delicious
+223|망원 시장|Mangwon Market
+169|맞다|to be correct, to be right
+102|매일|every day
+130|매주|every week
+130|맥주|beer
+212|맵다|to be spicy
+140|머리|head; hair
+173|머리(를) 하다|to do one's hair
+207|메뉴|menu
+93|먹다|to eat
+144|멋있다|to be cool, to be stylish
+128|며칠|what day (of the month), a few days
+195|명|counter for people
+96|명동|Myeongdong
+106|몇|how many, what (number)
+59|모델|model
+222|모두|all, everything, everyone
+150|모레|the day after tomorrow
+83|모자|cap, hat
+127|목요일|Thursday
+128|무슨|what, what kind of
+71|무엇|what
+94|문|door
+116|문구점|stationery store
+214|문을 열다|to open (a shop), to start business
+176|묻다|to ask
+71|물|water
+71|물건|thing, object
+61|뭐|what
+59|미국|USA
+135|미안해요|Sorry.
+179|미용실|hair salon
+105|밑|under, below
+85|바나나|banana
+145|바다|sea, ocean
+140|바쁘다|to be busy
+120|바지|pants
+105|밖|outside
+77|반|class
+161|반|half, half past
+176|받다|to receive, to get
+181|밤|night
+94|밥|cooked rice, meal
+121|방|room
+129|방학|school vacation
+140|배|stomach
+116|배우다|to learn
+105|백|100 (hundred)
+105|백 원|100 won
+195|백만 원|1,000,000 won
+111|백화점|department store
+111|번|number
+218|벌|counter for clothes (a set, an outfit)
+59|베트남|Vietnam
+215|별로|not really, not particularly
+195|병|bottle; counter for bottles
+93|보다|to see, to look, to watch
+101|보통|usually, normally
+71|볼펜|ballpoint pen
+145|부산|Busan
+161|분|minute
+169|불고기|bulgogi
+201|붕어빵|bungeoppang (fish-shaped pastry)
+207|비빔밥|bibimbap
+139|비싸다|to be expensive
+83|빵|bread
+105|사|4 (four)
+72|사과|apple
+93|사다|to buy
+108|사무실|office
+105|사십|40 (forty)
+127|사월|April
+214|사장님|boss, owner
+83|사진|picture, photo
+99|산책(을) 하다|to take a walk
+218|살|years old (counter for age)
+105|삼|3 (three)
+197|삼각김밥|triangle gimbap
+207|삼겹살|samgyeopsal (pork belly)
+219|삼계탕|samgyetang (ginseng chicken soup)
+105|삼십|30 (thirty)
+127|삼월|March
+184|새벽|dawn, early morning
+129|생일|birthday
+184|샤워(를) 하다|to take a shower
+197|샤프|mechanical pencil
+197|샴푸|shampoo
+219|서른|30 (thirty)
+110|서점|bookstore
+133|선물|gift, present
+59|선생님|teacher
+161|세 시|3 o'clock
+161|셋|three
+107|소파|sofa
+164|손|hand
+181|손님|customer, guest
+218|송이|counter for flowers (a bloom, a bunch)
+113|쇼핑|shopping
+133|쇼핑(을) 하다|to go shopping
+130|수업|class, lesson
+176|수업을 듣다|to take a class
+127|수요일|Wednesday
+101|숙제(를) 하다|to do homework
+219|순두부찌개|sundubu (soft tofu) stew
+116|쉬다|to rest
+219|쉰|50 (fifty)
+161|스물|20 (twenty)
+161|시|o'clock, hour
+135|시간|time; hour
+117|시계|clock, watch
+127|시월|October
+223|시장|market
+128|시험|test, exam
+133|시험을 보다|to take a test
+93|식당|restaurant
+184|식사(를) 하다|to have a meal
+119|신문|newspaper
+196|신발|shoes
+133|신촌|Sinchon
+105|십|10 (ten)
+195|십 원|10 won
+195|십만 원|100,000 won
+127|십이월|December
+127|십일월|November
+139|싸다|to be cheap
+140|쓰다|to write
+60|-씨|Mr., Ms.
+164|씻다|to wash
+61|아니요|no
+105|아래|under, below
+173|아르바이트(를) 하다|to work a part-time job
+72|아메리카노|americano
+154|아주|very, so
+135|아침|morning
+162|아침(밥)|breakfast
+140|아프다|to hurt, to be sick
+161|아홉|nine
+161|아홉 시|9 o'clock
+219|아흔|90 (ninety)
+105|안|inside
+83|안경|glasses
+200|안녕히 가세요|Goodbye. (to someone leaving, "Go well.")
+200|안녕히 계세요|Goodbye. (to someone staying, "Stay well.")
+135|알겠어요|Alright, I understand.
+110|알다|to know
+105|앞|in front of
+116|약국|pharmacy
+116|약|medicine
+195|양말|socks
+64|어느|which
+93|어디|where
+139|어때요?|How is it? How about…?
+202|어서 오세요|Welcome.
+127|어제|yesterday
+128|언제|when
+196|얼마|how much
+106|없다|to not have, to not exist, there is not
+199|에어컨|air conditioner
+71|여권|passport
+93|여기|here
+200|여기요|Here you are.
+222|여기요|Excuse me. (calling staff)
+161|여덟|eight
+161|여덟 시|8 o'clock
+219|여든|80 (eighty)
+66|여러분|everyone
+161|여섯|six
+161|여섯 시|6 o'clock
+78|여자|woman
+153|여자 친구|girlfriend
+163|여행(을) 하다|to travel, to take a trip
+110|역|station
+155|연남동|Yeonnam-dong
+78|연필|pencil
+161|열|10 (ten)
+161|열 시|10 o'clock
+161|열넷|fourteen
+116|열다|to open
+161|열두 시|12 o'clock
+161|열둘|twelve
+161|열셋|thirteen
+161|열하나|eleven
+161|열한 시|11 o'clock
+105|영|0 (zero)
+79|영어|English (language)
+94|영화|movie
+93|영화관|movie theater
+105|옆|next to, beside
+140|예쁘다|to be pretty
+219|예순|60 (sixty)
+105|오|5 (five)
+127|오늘|today
+108|오다|to come
+72|오렌지|orange
+207|오렌지 주스|orange juice
+117|오른쪽|right (side)
+195|오만 원|50,000 won
+195|오백 원|500 won
+105|오십|50 (fifty)
+195|오십 원|50 won
+127|오월|May
+166|오전|morning, a.m.
+195|오천 원|5,000 won
+166|오후|afternoon, p.m.
+150|올해|this year
+97|옷|clothes
+118|옷장|closet, wardrobe
+185|외출|going out, outing
+117|왼쪽|left (side)
+169|요리|cooking, dish
+59|요리사|chef, cook
+127|요일|day of the week
+177|요즘|recently, these days
+207|우동|udon
+84|우리|we, our
+83|우산|umbrella
+83|우유|milk
+163|운동(을) 하다|to exercise, to work out
+127|월|month
+127|월요일|Monday
+105|위|on top of, above
+212|유명하다|to be famous
+127|유월|June
+63|유학생|international student
+105|육|6 (six)
+105|육십|60 (sixty)
+108|은행|bank
+209|음료수|beverage, drink
+147|음식|food
+179|음악|music
+71|의자|chair
+105|이|2 (two)
+82|이건|this (short for 이것은)
+71|이것|this
+82|이게|this (short for 이것이)
+180|이날|this day
+61|이름|name
+140|이메일|email
+150|이번 달|this month
+127|이번 주|this week
+214|이벤트|event
+105|이십|20 (twenty)
+198|이야기(를) 하다|to talk, to tell
+127|이월|February
+65|이집트|Egypt
+155|이태원|Itaewon
+203|인기|popularity
+207|인분|counter for food portions (servings)
+87|인사|greeting
+181|인터넷(을) 하다|to use the internet
+127|일|day (date)
+105|일|1 (one)
+93|일(을) 하다|to work
+161|일곱|seven
+161|일곱 시|7 o'clock
+59|일본|Japan
+184|일어나다|to get up, to wake up
+127|일요일|Sunday
+127|일월|January
+174|일찍|early
+219|일흔|70 (seventy)
+93|읽다|to read
+144|입다|to wear (clothes)
+106|있다|to have, to exist, there is
+116|자다|to sleep
+142|자전거|bicycle
+108|자주|often
+150|작년|last year
+139|작다|to be small
+207|잔|glass, cup; counter for drinks
+116|잠|sleep
+214|잠깐만|one moment
+218|장|counter for flat things (sheets, tickets)
+173|장(을) 보다|to go grocery shopping
+72|장미|rose
+139|재미없다|to be boring
+139|재미있다|to be fun, to be interesting
+60|저|I, me (humble)
+82|저건|that over there (short for 저것은)
+71|저것|that over there
+82|저게|that over there (short for 저것이)
+93|저기|over there
+135|저녁|evening
+164|저녁(밥)|dinner
+139|적다|to be few, to be little
+135|점심|midday, lunchtime
+163|점심(밥)|lunch
+187|젓가락|chopsticks
+144|정말|really, truly
+84|제|my (humble)
+195|제주도|Jeju Island
+207|조각|piece, slice
+151|조용하다|to be quiet
+222|좀|a little; please (softener)
+139|좋다|to be good
+113|좋아하다|to like
+203|죄송합니다|I'm sorry. (formal)
+147|주다|to give
+127|주말|weekend
+198|주무시다|to sleep (honorific)
+215|주문(을) 하다|to order
+64|주부|homemaker
+71|주스|juice
+147|준비(를) 하다|to prepare, to get ready
+207|줄|row, line; counter for gimbap rolls
+59|중국|China
+71|지갑|wallet
+98|지금|now
+145|지난 주말|last weekend
+150|지난달|last month
+127|지난주|last week
+71|지시 대명사|demonstrative pronouns
+83|지우개|eraser
+59|직업|job, occupation
+200|직원|staff, employee
+121|질문|question
+93|집|house, home
+213|짜다|to be salty
+215|쯤|about, around
+167|(사진을) 찍다|to take (a picture)
+116|창문|window
+116|찾다|to find, to look for; to withdraw (money)
+71|책|book
+71|책상|desk
+215|처음|first, the first time
+195|천 원|1,000 won
+195|천만 원|10,000,000 won
+203|천천히|slowly
+168|청소(를) 하다|to clean
+135|춤을 추다|to dance
+105|층|floor, story
+120|치마|skirt
+207|치즈 케이크|cheesecake
+220|치킨|fried chicken
+76|친구|friend
+151|친절하다|to be kind
+105|칠|7 (seven)
+105|칠십|70 (seventy)
+127|칠월|July
+118|침대|bed
+147|카드|card
+187|카메라|camera
+93|카페|café
+79|카페라테|café latte
+195|캔|can
+71|커피|coffee
+187|컴퓨터|computer
+118|컵|cup
+147|케이크|cake
+141|켜다|to turn on
+195|켤레|counter for pairs (shoes, socks)
+195|콜라|cola
+140|크다|to be big
+59|크리에이터|creator
+142|타다|to ride, to get on
+83|탁자|table
+71|태블릿 PC|tablet PC
+173|텔레비전을 보다|to watch TV
+127|토요일|Saturday
+215|특히|especially
+218|티셔츠|T-shirt
+128|파티|party
+105|팔|8 (eight)
+202|팔다|to sell
+105|팔십|80 (eighty)
+127|팔월|August
+93|편의점|convenience store
+141|편지|letter
+127|평일|weekday
+187|포크|fork
+218|표|ticket
+59|프랑스|France
+151|피곤하다|to be tired
+198|피우다|to smoke
+80|필통|pencil case
+161|하나|one
+180|하루|a day, one day
+167|하루 종일|all day
+215|하지만|but, however
+93|학교|school
+59|학생|student
+97|학생 식당|student cafeteria
+135|학원|private academy, cram school
+218|한 다발|1 bunch
+218|한 마리|1 animal
+218|한 벌|1 outfit (set of clothes)
+218|한 송이|1 flower
+161|한 시|1 o'clock
+161|한 시 반|half past 1
+161|한 시 삼십 분|1:30 (one-thirty)
+161|한 시 십 분|1:10 (one-ten)
+161|한 시 십오 분|1:15 (one-fifteen)
+218|한 장|1 sheet
+208|한강|Han River
+145|한강 공원|Hangang Park
+59|한국|Korea
+87|한국대학교|Hankook University
+72|한국어|Korean (language)
+144|한복|hanbok (traditional Korean clothes)
+200|할인(을) 하다|to give a discount
+59|호주|Australia
+132|혼자|alone, by oneself
+99|홍대|Hongdae
+110|홍대입구|Hongik University (subway station)
+127|화요일|Tuesday
+112|화장실|bathroom, restroom
+184|화장(을) 하다|to put on make-up
+83|화장품|cosmetics
+93|회사|company, office
+59|회사원|office worker
+71|휴대폰|cell phone
+83|휴지|tissue, toilet paper
+181|힘들다|to be hard, to be tiring
+184|SNS(를) 하다|to use social media

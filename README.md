@@ -12,7 +12,16 @@ A static study app: no framework, and no build step to deploy.
 - Listen buttons use the browser's Korean text-to-speech.
 - Progress is stored in the browser (localStorage). **Export progress / Import progress** on the home page save and restore a backup file, and move progress between devices. Importing merges: it never lowers a word's status.
 
-## Mascots
+## Textbook deck
+
+`content/textbook.txt` holds the textbook's index (색인, pp. 255–263) as `page|word|English`, transcribed from photos: 539 entries. `tools/build_textbook.py` turns it into `data/L7.json` and `data/book.json`:
+
+- Units of 50, ordered by the page where each word appears, so they follow the book's lessons. The deck sits on the home page as "Textbook" and uses PiPi as its buddy. It has words, flashcards, quiz and typing test, but no grammar.
+- The textbook's meaning is always shown. Where the learners' dictionary has the word (437 entries), its definition, hanja or loanword source and Korean examples are added; the right homonym is chosen by the English meaning, with a few senses fixed by hand (`OVERRIDE`). Phrases and place names (102 entries) show the textbook meaning only.
+- The typing test accepts forms with or without the bracketed part: 공부하다 or 공부를 하다 for 공부(를) 하다.
+- Rebuild after editing the list: `python tools/build_textbook.py krdict.json .`
+
+
 
 Six characters, one per level: PiPi the frog (1), Momo the cat (2), Bobo the puppy (3), Nini the rabbit (4), Koko the fox (5) and Tutu the hamster (6).
 
