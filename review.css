@@ -1,0 +1,87 @@
+/* Review (spaced repetition) and hanja pages. Counts use Anki's colours: blue new, red learning, green review. */
+:root { --c-new: #2466c9; --c-lrn: #c0392b; --c-rev: #2f7d6b; }
+.n { font-weight: 700; font-variant-numeric: tabular-nums; }
+.n.new { color: var(--c-new); } .n.lrn { color: var(--c-lrn); } .n.rev { color: var(--c-rev); }
+
+/* home banner */
+.rv-banner { display: flex; align-items: center; gap: 16px; margin: 0 0 18px; padding: 14px 18px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; text-decoration: none; color: var(--ink); transition: transform .2s, box-shadow .2s; }
+.rv-banner:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(20,36,58,.08); }
+.rv-banner b { display: block; font: 700 1.15rem var(--serif); } .rv-banner small { color: var(--muted); font-size: .82rem; }
+.rv-banner .nums { margin-left: auto; display: flex; gap: 14px; font-size: 1.2rem; }
+
+/* review home */
+.rv-today { text-align: center; padding: 22px 18px; margin-bottom: 8px; }
+.rv-counts { display: flex; justify-content: center; gap: 36px; margin-bottom: 18px; }
+.rv-counts .n { display: block; font-size: 2.2rem; line-height: 1.1; }
+.rv-counts small { color: var(--muted); font-size: .82rem; }
+.btn.big { font-size: 1.1rem; padding: 12px 34px; }
+.done-msg { font-size: 1.05rem; margin: 0; }
+.rv-decks .chip .n { margin-left: 4px; font-size: .82rem; }
+.rv-decks .chip.on .n { color: inherit; }
+.row.wrap { flex-wrap: wrap; }
+.rv-opts { margin-top: 22px; }
+.rv-opts summary { cursor: pointer; font-weight: 700; }
+.opt-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 14px 0 6px; }
+.opt-grid label { display: grid; gap: 4px; font-size: .9rem; color: var(--muted); }
+.opt-grid input, .opt-grid select { font: inherit; color: var(--ink); padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); }
+.ck { display: flex; gap: 8px; align-items: center; margin: 6px 0; cursor: pointer; }
+
+/* studying */
+.rv-top { display: flex; justify-content: center; gap: 18px; font-size: 1.1rem; }
+.rv-top .n.cur { text-decoration: underline; text-underline-offset: 4px; }
+.rv-card { position: relative; }
+.rv-card.new { border-top: 3px solid var(--c-new); } .rv-card.lrn { border-top: 3px solid var(--c-lrn); } .rv-card.rev { border-top: 3px solid var(--c-rev); }
+.rv-badges { position: absolute; top: 10px; left: 12px; right: 12px; display: flex; gap: 6px; flex-wrap: wrap; }
+.rv-badges .tag { font-size: .7rem; }
+.rv-sep { width: 100%; border: 0; border-top: 1px solid var(--line); margin: 14px 0 6px; }
+.rv-card .type-form { width: 100%; margin-top: 10px; }
+.rv-card .verdict { margin: 4px 0 0; }
+.rv-card .gram .pattern { font-size: 1.4rem; }
+.rv-grades .btn { flex-direction: column; gap: 0; padding: 8px 6px; line-height: 1.25; }
+.rv-grades .btn small { font-size: .75rem; color: var(--muted); }
+.rv-grades .g1 { border-color: var(--c-lrn); color: var(--c-lrn); }
+.rv-grades .g2 { border-color: var(--gold); color: var(--gold); }
+.rv-grades .g3 { border-color: var(--c-rev); color: var(--c-rev); }
+.rv-grades .g4 { border-color: var(--c-new); color: var(--c-new); }
+.rv-grades .sug { box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 25%, transparent); font-weight: 700; }
+.rv-grades kbd { font-size: .68rem; }
+.rv-tools { align-items: center; }
+.rv-tools .btn { font-size: .85rem; padding: 6px 10px; }
+.rv-leech { display: flex; align-items: center; gap: 12px; } .rv-leech small { color: var(--muted); margin-left: auto; }
+
+/* statistics */
+.rv-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 12px; }
+.rv-stats h2, .card > h2 { font-size: 1rem; margin: 0 0 4px; }
+.big-n { font: 700 2rem/1.2 var(--sans); margin: 0; }
+.card + .card { margin-top: 12px; }
+.rv-break { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px 18px; margin-top: 8px; }
+.rv-break div { display: flex; align-items: center; gap: 8px; } .rv-break b { margin-left: auto; font-variant-numeric: tabular-nums; }
+.dot { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+.dot.new { background: var(--c-new); } .dot.lrn { background: var(--c-lrn); } .dot.young { background: #7fc0aa; } .dot.mature { background: var(--c-rev); } .dot.sus { background: var(--gold); }
+.fc { display: flex; align-items: flex-end; gap: 3px; height: 120px; margin-top: 10px; }
+.fc-bar { flex: 1; height: 100%; display: flex; align-items: flex-end; }
+.fc-bar i { display: block; width: 100%; min-height: 1px; background: var(--c-rev); border-radius: 3px 3px 0 0; }
+.fc-bar:first-child i { background: var(--accent); }
+.fc-axis { display: flex; justify-content: space-between; font-size: .75rem; color: var(--muted); margin-top: 4px; }
+.heat { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; margin-top: 10px; max-width: 640px; }
+.heat i, .heat-key i { display: block; aspect-ratio: 1; border-radius: 2px; background: var(--line); }
+.heat .h1, .heat-key .h1 { background: #b7dccf; } .heat .h2, .heat-key .h2 { background: #7fc0aa; }
+.heat .h3, .heat-key .h3 { background: #46a088; } .heat .h4, .heat-key .h4 { background: var(--c-rev); }
+.heat-key { display: flex; align-items: center; gap: 4px; font-size: .75rem; color: var(--muted); margin-top: 8px; }
+.heat-key i { width: 11px; }
+@media (max-width: 560px) { .rv-stats { grid-template-columns: 1fr; } .rv-counts { gap: 22px; } .rv-banner { flex-wrap: wrap; } .rv-banner .nums { margin-left: 0; } }
+
+/* hanja breakdown under a word, and character pages */
+.hj { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
+.hj-c { display: inline-flex; align-items: baseline; gap: 6px; padding: 2px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--accent-soft); color: var(--ink); text-decoration: none; font-size: .88rem; }
+.hj-c b { font: 700 1.05rem var(--serif); color: var(--accent); }
+.hj-c small { color: var(--muted); } .hj-c i { font-style: normal; color: var(--ink); font-weight: 500; }
+.hj-c:hover { border-color: var(--accent); }
+.flash-body .hj { justify-content: center; }
+.hj-head { display: flex; gap: 20px; align-items: center; margin: 6px 0 14px; }
+.hj-big { display: grid; place-items: center; width: 110px; height: 110px; flex: none; font: 700 4.2rem/1 var(--serif); color: var(--accent); background: var(--card); border: 1px solid var(--line); border-radius: 18px; }
+.hj-read { font: 700 1.6rem var(--serif); margin: 0; }
+.hj-head .meaning { margin: 2px 0; }
+.idx .h a { color: inherit; text-decoration: none; } .idx .h a:hover { text-decoration: underline; } .idx .h b { color: var(--c-lrn); }
+.rv-stats .card { margin-top: 0; }
+@media (max-width: 560px) { .rv-grades { position: sticky; bottom: 0; z-index: 5; margin: 8px -4px 0; padding: 8px 4px; background: var(--paper); } .rv-grades .btn { padding: 6px 2px; font-size: .9rem; } }

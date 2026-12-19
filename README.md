@@ -57,6 +57,27 @@ Six characters, one per level: PiPi the frog (1), Momo the cat (2), Bobo the pup
 - Each character has its own short sound (frog, cat, puppy, rabbit, fox, hamster), generated in the browser with Web Audio from the `VOICE` table in `shell.js`; there are no sound files. It plays on a click and on answers. The "Sound on / Sound off" button under the buddy mutes both the sounds and the spoken phrase.
 - The hamster's sheet is labelled "Pipi"; the site calls it Tutu throughout, to avoid confusion with PiPi the frog.
 
+## Review (Anki-style spaced repetition)
+
+The **Review** tab works like Anki: each card comes back just before you would forget it.
+
+- **Scheduler:** FSRS-5 with its default parameters, the same algorithm Anki uses. Answer **Again / Hard / Good / Easy**; each button shows when the card will come back. New cards go through learning steps of 1 and 10 minutes; a forgotten card relearns in 10 minutes. A study day starts at 4 am.
+- **Queues and limits:** new / learning / to-review counts (blue / red / green), 20 new cards and 200 reviews a day by default, new cards mixed in among reviews. Pick the decks (levels 1–6, Textbook); new cards come in unit order. Textbook words already in a ticked level are skipped.
+- **Card types:** Korean → English, English → Korean (optionally typed, which reuses the typing test's answer check), and grammar patterns. With both word directions on, the second card waits until the next day (sibling burying).
+- **Tools:** undo (Z), bury (B), suspend (S), replay audio (R), auto-play audio, desired retention (80–95%). Cards failed 8 times become leeches and are suspended; the Leeches page lists them.
+- **Custom study:** +10 new cards today, cards forgotten today, review ahead (next 3 days).
+- **Statistics:** today's count, retention over 30 days, streak, card counts (learning / young / mature / suspended), a 30-day due forecast and a 26-week activity heatmap.
+- Answers keep the unit pages in step: Again marks a word Learning, a card with 21+ days of stability marks it Known.
+- Everything is stored in the browser (`hangeoreum.srs.v1`) and included in **Export / Import progress** (file version 4; importing keeps the most recently reviewed copy of each card).
+
+The code is `review.js` and `review.css`.
+
+## Hanja characters
+
+Every hanja word shows its characters with a short meaning and reading (旅 나그네 여 · 行 다니다, 가다 행). Clicking a character opens its page (`#/hanja/旅`) with every word in the app that uses it.
+
+`data/hanja.json` covers 1,984 of the 1,988 characters the app's words use. Meanings come from the character dictionary in the Anki deck *Korean by LewisReach (monolingual)*; readings come from that character dictionary where it gives one, otherwise from aligning the deck's words with their hanja. Rebuild with `python tools/build_hanja.py hanja_dictionary.txt korean_dictionary_full.txt .` (the two tab-separated files exported from that deck). The deck's word list was not used to fill in missing hanja: the learners' dictionary already marks native words as having none, and matching by spelling alone picks wrong homonyms (조용하다 is native, not 調用).
+
 ## Where the content comes from
 
 | Content | Source |

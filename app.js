@@ -50,7 +50,7 @@ const sayBtn = text => `<button type="button" class="say" data-act="say" data-te
 const getJSON = f => fetch('data/' + f).then(r => { if (!r.ok) throw new Error(f); return r.json(); });
 async function loadBase() {
   let book;
-  [meta, grammar, book] = await Promise.all([getJSON('meta.json'), getJSON('grammar.json'), getJSON('book.json')]);
+  [meta, grammar, book] = await Promise.all([getJSON('meta.json'), getJSON('grammar.json'), getJSON('book.json'), Hanja.load()]);
   meta.levels[BOOK] = book;
   for (const lv of DECKS) meta.levels[lv].units.forEach((u, i) => u.ids.forEach(id => { unitOf[id] = [lv, i + 1]; }));
 }
@@ -102,7 +102,7 @@ function wordBody(x) {
     body = `<ol class="senses">${x.senses.map(s => `<li><p class="meaning"><b>${esc(s[0])}</b></p><p class="def">${esc(s[1])}</p>
       ${s[2].length ? `<ul class="ex">${s[2].map(e => koLine(e)).join('')}</ul>` : ''}</li>`).join('')}</ol>`;
   }
-  return { tags, body };
+  return { tags, body: Hanja.line(x.origin) + body };
 }
 function wordCard(x, where) {
   const b = wordBody(x);
@@ -127,6 +127,7 @@ function viewHome() {
   }).join('');
   app.innerHTML = `<h1>Korean for TOPIK, level by level</h1>
     <p class="lede">${nv.toLocaleString()} graded words and ${ng} grammar patterns. Each level has 20 core units of 50 words and 20 grammar points, then extension units for the rest of that level's vocabulary. Every word shows its hanja (漢字) or loanword source.</p>
+    ${Review.banner()}
     <div class="levels">${cards}${bookCard()}</div>
     ${notice ? `<p class="note" role="status">${esc(notice)}</p>` : ''}
     <div class="toolbar"><span class="spacer"></span>
@@ -379,7 +380,7 @@ async function viewSearch(state) {
 
 /* ---------- export / import ---------- */
 function exportProgress() {
-  const blob = new Blob([JSON.stringify({ app: 'hangeoreum', version: 3, exported: new Date().toISOString(), progress, sentences: loadNotes() }, null, 1)], { type: 'application/json' });
+  const blob = new Blob([JSON.stringify({ app: 'hangeoreum', version: 4, exported: new Date().toISOString(), progress, sentences: loadNotes(), review: Review.dump() }, null, 1)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob); a.download = `korlearn-progress-${new Date().toISOString().slice(0, 10)}.json`;
   document.body.appendChild(a); a.click(); a.remove();
@@ -393,6 +394,7 @@ async function importProgress(file) {
     for (const id in p.v) { const s = +p.v[id]; if ([0, 1, 2].includes(s) && s > (progress.v[id] || 0)) { progress.v[id] = s; n++; } }
     for (const k in p.g) if (p.g[k] && !progress.g[k]) { progress.g[k] = 1; n++; }
     if (Array.isArray(d.sentences)) { const have = loadNotes(), seen = new Set(have.map(x => x.t + x.sentence)); const add = d.sentences.filter(x => x && x.sentence && !seen.has(x.t + x.sentence)); saveNotes(have.concat(add).sort((a, b) => a.t - b.t)); n += add.length; }
+    if (d.review) n += Review.merge(d.review);
     saveProgress();
     notice = `Imported. ${n} item${n === 1 ? '' : 's'} updated; existing progress was kept where it was further along.`;
   } catch (e) { notice = 'That file could not be imported. Choose a file made with “Export progress”.'; }
@@ -405,6 +407,8 @@ function route() {
   const p = location.hash.replace(/^#\/?/, '').split('/');
   if (p[0] === 'search') return { view: 'search' };
   if (p[0] === 'sentences') return { view: 'sentences' };
+  if (p[0] === 'review') return { view: 'review', sub: p[1] || '', arg: p[2] || '' };
+  if (p[0] === 'hanja') return { view: 'hanja', c: decodeURIComponent(p[1] || '') };
   if (p[0] === 'mascots') return { view: 'mascots', id: p[1] || Mascots.byLevel(1).id };
   if (p[0] === 'L' && DECKS.includes(+p[1])) {
     const l = +p[1], n = meta.levels[l].units.length;
@@ -421,7 +425,7 @@ async function render() {
   if (listState.key !== key) Object.assign(listState, { key, filter: 'all', q: '' });
   if (r.view !== 'unit' || ['words', 'grammar'].includes(r.mode)) session = null;
   const l = r.l || 1;
-  nav.innerHTML = [['home', '#/', 'Home'], ['level', `#/L/${l}`, 'Units'], ['lgrammar', `#/L/${l === BOOK ? 1 : l}/grammar`, 'Grammar'], ['search', '#/search', 'Search'], ['mascots', '#/mascots', 'Mascots']]
+  nav.innerHTML = [['home', '#/', 'Home'], ['review', '#/review', 'Review'], ['level', `#/L/${l}`, 'Units'], ['lgrammar', `#/L/${l === BOOK ? 1 : l}/grammar`, 'Grammar'], ['search', '#/search', 'Search'], ['mascots', '#/mascots', 'Mascots']]
     .map(([v, href, label]) => `<a href="${href}" class="${r.view === v || (v === 'level' && r.view === 'unit') ? 'on' : ''}">${label}</a>`).join('');
   if (r.view === 'unit') {
     if (!levelData[r.l]) { app.innerHTML = '<p class="loading">Loading level…</p>'; await loadLevel(r.l); if (seq !== renderSeq) return; }
@@ -431,10 +435,13 @@ async function render() {
   else if (r.view === 'search') { await viewSearch(listState); if (seq !== renderSeq) return; }
   else if (r.view === 'mascots') app.innerHTML = Mascots.page(r.id);
   else if (r.view === 'sentences') viewSentences();
+  else if (r.view === 'review') { await Review.view(r.sub, r.arg); if (seq !== renderSeq) return; }
+  else if (r.view === 'hanja') { await Hanja.view(r.c); if (seq !== renderSeq) return; }
   else viewHome();
   Mascots.theme(r.view === 'mascots' ? Mascots.byId(r.id) : r.l && r.view !== 'home' ? Mascots.byLevel(r.l) : null);
   if (r.view === 'unit') Mascots.setLevel(r.l, `${r.l}/${r.u}`, [`${r.u}과를 시작해요!`, `Let's start unit ${r.u}!`]);
   else if (r.view === 'level') Mascots.setLevel(r.l, `L${r.l}`, r.l === BOOK ? ['교과서 단어를 공부해요!', "Let's study your textbook words!"] : [`${r.l}급에 오신 것을 환영해요!`, `Welcome to level ${r.l}!`]);
+  else if (r.view === 'review') Mascots.setLevel(Review.buddyLevel(), 'review', ['복습할 시간이에요!', 'Time to review!']);
   else Mascots.setLevel(0);
   if (r.view === 'unit' && ['quiz', 'type', 'gquiz', 'cards'].includes(r.mode) && modeKey !== key) setTimeout(() => Mascots.move('start'), 300);
   modeKey = key;
@@ -458,7 +465,7 @@ document.addEventListener('click', e => {
   if (act === 'restart') { session = null; Mascots.move('start'); return render(); }
   if (act === 'export') return exportProgress();
   if (act === 'import') return document.getElementById('imp').click();
-  if (act === 'reset' && b.dataset.sure) { progress = { v: {}, g: {} }; saveProgress(); notice = 'Progress erased.'; return render(); }
+  if (act === 'reset' && b.dataset.sure) { progress = { v: {}, g: {} }; saveProgress(); Review.reset(); notice = 'Progress erased.'; return render(); }
   if (act === 'reset') { b.dataset.sure = '1'; b.textContent = 'Click again to erase all progress'; }
 });
 document.addEventListener('change', e => { if (e.target.id === 'imp' && e.target.files[0]) importProgress(e.target.files[0]); });
